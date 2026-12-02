@@ -24,13 +24,17 @@ const schema = z.object({
   EINVOICE_PROVIDER: z.enum(['mock']).default('mock'),
   SHIPPING_WEBHOOK_SECRET: z.string().min(16).default('dev-shipping-secret-change-me'),
 
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_DRIVER: z.enum(['local', 's3', 'supabase']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('./.storage'),
   S3_BUCKET: z.string().optional(),
   S3_REGION: z.string().default('auto'),
   S3_ENDPOINT: z.string().optional(),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
+
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.string().default('bitpazari-files'),
 
   /** Virgülle ayrılmış IP listesi; doluysa /admin yalnızca bu IP'lerden açılır. */
   ADMIN_ALLOWED_IPS: z.string().default(''),

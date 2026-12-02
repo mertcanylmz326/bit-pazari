@@ -1,4 +1,4 @@
-const realtime = process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001';
+const realtime = process.env.NEXT_PUBLIC_REALTIME_URL ?? 'https://bit-pazari-realtime.onrender.com';
 const wsRealtime = realtime.replace(/^http/, 'ws');
 
 const csp = [

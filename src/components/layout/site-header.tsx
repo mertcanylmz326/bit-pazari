@@ -10,7 +10,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" className="font-display text-xl font-bold text-primary">BİTCİM Bit Pazarı ve Mezat</Link>
+        <Link href="/" className="font-display text-xl font-bold text-primary">Bit Pazarı ve Mezat</Link>
         <nav className="hidden gap-5 text-sm sm:flex" aria-label="Ana menü">
           <Link href="/auctions" className="hover:text-primary">Mezatlar</Link>
           <Link href="/browse?type=FIXED_PRICE" className="hover:text-primary">Hemen Al</Link>

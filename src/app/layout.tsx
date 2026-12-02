@@ -6,7 +6,7 @@ const display = Bricolage_Grotesque({ subsets: ['latin', 'latin-ext'], variable:
 const body = Hanken_Grotesk({ subsets: ['latin', 'latin-ext'], variable: '--font-body', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Bit Pazarı - canlı mezat ve ikinci el pazaryeri', template: '%s · Bit Pazarı' },
+  title: { default: 'BİTCİM Bit Pazarı - canlı mezat ve ikinci el pazaryeri', template: '%s · Bit Pazarı' },
   description: 'Antika, koleksiyon ve ikinci el ürünlerde canlı mezat ve sabit fiyatlı satış.',
 };
 

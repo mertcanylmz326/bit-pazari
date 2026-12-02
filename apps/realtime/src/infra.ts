@@ -17,7 +17,7 @@ type Tx = Prisma.TransactionClient;
  * lock_timeout (çağıran SET LOCAL ile ayarlar) aşılırsa PG 55P03 hatası fırlar.
  */
 export async function lockAuction(tx: Tx, auctionId: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM "Auction" WHERE id = ${auctionId} FOR UPDATE`;
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM "bitpazari"."Auction" WHERE id = ${auctionId} FOR UPDATE`;
 }
 
 /**

@@ -36,7 +36,7 @@ const safeKey = (key: string) => {
 };
 
 const supabaseConfig = () => {
-  const cfg = env() as Record<string, string | undefined>;
+  const cfg = env();
   const baseUrl = (cfg.SUPABASE_URL ?? process.env.SUPABASE_URL ?? '').replace(/\/+$/, '');
   const serviceKey = cfg.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
   const bucket = cfg.SUPABASE_STORAGE_BUCKET ?? process.env.SUPABASE_STORAGE_BUCKET ?? 'bitpazari-files';
@@ -48,7 +48,7 @@ const supabaseConfig = () => {
 
 export async function storeBuffer(key: string, body: Buffer, mime: string): Promise<void> {
   const normalizedKey = safeKey(key);
-  const driver = (env() as Record<string, string | undefined>).STORAGE_DRIVER ?? process.env.STORAGE_DRIVER ?? 'local';
+  const driver = env().STORAGE_DRIVER;
 
   if (driver === 'supabase') {
     const { baseUrl, serviceKey, bucket } = supabaseConfig();
@@ -80,7 +80,7 @@ export async function storeBuffer(key: string, body: Buffer, mime: string): Prom
 
 export async function readStored(key: string): Promise<Buffer> {
   const normalizedKey = safeKey(key);
-  const driver = (env() as Record<string, string | undefined>).STORAGE_DRIVER ?? process.env.STORAGE_DRIVER ?? 'local';
+  const driver = env().STORAGE_DRIVER;
 
   if (driver === 'supabase') {
     const { baseUrl, serviceKey, bucket } = supabaseConfig();

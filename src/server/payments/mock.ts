@@ -3,13 +3,15 @@ import type { CheckoutInit, CheckoutInput, CheckoutResult, PaymentProvider } fro
 
 /**
  * Geliştirme sağlayıcısı: durumsuz (token içinde sepet bilgisi taşınır).
- * Üretimde KULLANILAMAZ (/pay/mock sayfası ve bu sınıf production'da hata verir).
+ * Üretimde yalnızca ALLOW_MOCK_PAYMENT_IN_PROD=true verildiğinde kullanılabilir.
  */
 export class MockProvider implements PaymentProvider {
   readonly name = 'mock' as const;
 
   private guard() {
-    if (env().NODE_ENV === 'production') throw new Error('Mock ödeme sağlayıcısı üretimde kullanılamaz.');
+    if (env().NODE_ENV === 'production' && !env().ALLOW_MOCK_PAYMENT_IN_PROD) {
+      throw new Error('Mock ödeme sağlayıcısı üretimde kullanılamaz.');
+    }
   }
 
   async createCheckout(i: CheckoutInput): Promise<CheckoutInit> {

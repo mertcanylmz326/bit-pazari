@@ -35,22 +35,73 @@ const safeKey = (key: string) => {
   return norm;
 };
 
+const supabaseConfig = () => {
+  const cfg = env() as Record<string, string | undefined>;
+  const baseUrl = (cfg.SUPABASE_URL ?? process.env.SUPABASE_URL ?? '').replace(/\/+$/, '');
+  const serviceKey = cfg.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+  const bucket = cfg.SUPABASE_STORAGE_BUCKET ?? process.env.SUPABASE_STORAGE_BUCKET ?? 'bitpazari-files';
+  if (!baseUrl || !serviceKey) {
+    throw new Error('Supabase Storage için SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY tanımlanmalı.');
+  }
+  return { baseUrl, serviceKey, bucket };
+};
+
 export async function storeBuffer(key: string, body: Buffer, mime: string): Promise<void> {
-  if (env().STORAGE_DRIVER === 's3') {
-    await client().send(new PutObjectCommand({ Bucket: env().S3_BUCKET!, Key: key, Body: body, ContentType: mime }));
+  const normalizedKey = safeKey(key);
+  const driver = (env() as Record<string, string | undefined>).STORAGE_DRIVER ?? process.env.STORAGE_DRIVER ?? 'local';
+
+  if (driver === 'supabase') {
+    const { baseUrl, serviceKey, bucket } = supabaseConfig();
+    const res = await fetch(`${baseUrl}/storage/v1/object/${bucket}/${normalizedKey}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': mime,
+        'x-upsert': 'true',
+      },
+      body: new Uint8Array(body),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Supabase upload hatası (${res.status}): ${errText}`);
+    }
     return;
   }
-  const file = path.join(env().STORAGE_LOCAL_DIR, safeKey(key));
+
+  if (driver === 's3') {
+    await client().send(new PutObjectCommand({ Bucket: env().S3_BUCKET!, Key: normalizedKey, Body: body, ContentType: mime }));
+    return;
+  }
+  const file = path.join(env().STORAGE_LOCAL_DIR, normalizedKey);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, body);
 }
 
 export async function readStored(key: string): Promise<Buffer> {
-  if (env().STORAGE_DRIVER === 's3') {
-    const r = await client().send(new GetObjectCommand({ Bucket: env().S3_BUCKET!, Key: safeKey(key) }));
+  const normalizedKey = safeKey(key);
+  const driver = (env() as Record<string, string | undefined>).STORAGE_DRIVER ?? process.env.STORAGE_DRIVER ?? 'local';
+
+  if (driver === 'supabase') {
+    const { baseUrl, serviceKey, bucket } = supabaseConfig();
+    const res = await fetch(`${baseUrl}/storage/v1/object/authenticated/${bucket}/${normalizedKey}`, {
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      throw new Error(`Supabase read hatası (${res.status})`);
+    }
+    return Buffer.from(await res.arrayBuffer());
+  }
+
+  if (driver === 's3') {
+    const r = await client().send(new GetObjectCommand({ Bucket: env().S3_BUCKET!, Key: normalizedKey }));
     return Buffer.from(await r.Body!.transformToByteArray());
   }
-  return readFile(path.join(env().STORAGE_LOCAL_DIR, safeKey(key)));
+  return readFile(path.join(env().STORAGE_LOCAL_DIR, normalizedKey));
 }
 
 export interface SavedFile { key: string; fileName: string; mimeType: string; sizeBytes: number; checksum: string }

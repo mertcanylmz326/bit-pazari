@@ -17,6 +17,7 @@ const schema = z.object({
   REALTIME_JWT_AUDIENCE: z.string().default('bitpazari-realtime'),
 
   PAYMENT_PROVIDER: z.enum(['mock', 'iyzico']).default('mock'),
+  ALLOW_MOCK_PAYMENT_IN_PROD: bool,
   IYZICO_API_KEY: z.string().optional(),
   IYZICO_SECRET_KEY: z.string().optional(),
   IYZICO_BASE_URL: z.string().default('https://sandbox-api.iyzipay.com'),
